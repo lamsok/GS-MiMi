@@ -17,7 +17,7 @@ button.p{background:var(--blue);color:var(--on);border-color:var(--blue)}button.
 .k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.k div{background:var(--card);border-radius:10px;padding:8px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
 nav button{flex:1;border:0;border-radius:0;font-size:13px}nav button.on{background:var(--blue);color:var(--on);font-weight:700}
-.wide{width:100%;font-size:18px;padding:16px}.sel{outline:2px solid var(--blue)}.b{display:flex;gap:6px;align-items:center;font-size:12px}.b i{height:10px;border-radius:3px;min-width:1px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 2px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+.d{position:relative;flex:1;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}.d input{position:absolute;inset:0;width:100%;opacity:0}table.c{display:table;font-size:13px}table.c td{text-align:left;padding:8px}.wide{width:100%;font-size:18px;padding:16px}.sel{outline:2px solid var(--blue)}.b{display:flex;gap:6px;align-items:center;font-size:12px}.b i{height:10px;border-radius:3px;min-width:1px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 2px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
 </style>
 <main><h1><img src="data:image/png;base64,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" alt="">Giặt sấy MiMi</h1><div id="msg" class="s">Đang tải dữ liệu…</div><div id="sync" class="s"></div><div id="top"></div><div id="list"></div></main>
 <nav id="nav"></nav><datalist id="svcs"><option value="Giặt + Sấy + Gấp Gọn"><option value="Chỉ giặt/sấy"><option value="VS Giày"><option value="VS Gấu Bông"><option value="Chăn Mền"><option value="Topper"><option value="Khăn SPA"><option value="Nón BH"><option value="TT-VB"><option value="Ủi - Túi Kiếng"></datalist>
@@ -26,7 +26,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const iso=(d=new Date)=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const vn=s=>s.split('-').reverse().join('/'),money=n=>(+n||0).toLocaleString('vi-VN')+' đ';
 let O={},col=null,ready=false,tab=0,day=iso(),period=0,q='',draft={},armed='',sel='',say='',heard='',busy=false,mic=null,ai=null;
-const TABS=['Nhận đơn','Hàng tồn','Đã trả','Thống kê'],PER=['Ngày','Tháng','Năm','Tất cả'];
+const TABS=['Nhận đơn','Hàng tồn','Đã trả','Thống kê','Nhân viên'],PER=['Ngày','Tháng','Năm','Tất cả'];
 let cfg={},rec=null,staff=false;
 try{cfg=JSON.parse(localStorage.getItem('mimi'))||{}}catch(e){}
 const msg=t=>$('msg').textContent=t;
@@ -37,7 +37,7 @@ async function api(action,data){
 async function load(){
  if(!cfg.url){msg('');return setup()}
  msg(ready?'':'Đang tải dữ liệu…');
- try{const r=await api('list');O=r.orders;staff=r.role=='staff';if(staff&&tab==3)tab=0;ready=true;msg('');show()}catch(e){msg('Không tải được dữ liệu: '+e.message);setup()}
+ try{const r=await api('list');O=r.orders;staff=r.role=='staff';if(staff&&tab>2)tab=0;ready=true;msg('');show()}catch(e){msg('Không tải được dữ liệu: '+e.message);setup()}
 }
 function setup(){$('list').innerHTML=`<div class="c"><div>Kết nối Google Sheet</div><div class="r"><input class="g" id="url" placeholder="Link Apps Script (…/exec)" value="${esc(cfg.url)}"></div><div class="r"><input class="g" id="pin" type="password" placeholder="Mật khẩu"><button class="p" data-a="setup">Kết nối</button></div></div>`}
 let chain=Promise.resolve();
@@ -58,7 +58,7 @@ function card([id,o]){
 const all=()=>Object.entries(O).sort((a,b)=>b[1].t-a[1].t);
 function counts(){const v=Object.values(O),p=day.slice(0,[10,7,4,0][period]),c=k=>v.filter(o=>o[k]&&o[k].startsWith(p)).length;return `<div class="k">${[['Đã nhận','in'],['Đã xử lý','done'],['Đã trả','paid']].map(([a,k])=>`<div><div class="s">${a}</div><div class="n">${c(k)}</div></div>`).join('')}</div>`}
 function stats(){
- const v=Object.values(O),len=[10,7,4,4][period],keys=new Set;
+ const v=Object.values(O),len=[10,10,7,4][period],keys=new Set;
  const end=new Date(day+'T12:00');
  if(period==0)keys.add(day);
  else if(period==1)for(let i=1;i<=new Date(end.getFullYear(),end.getMonth()+1,0).getDate();i++)keys.add(day.slice(0,8)+String(i).padStart(2,'0'));
@@ -77,6 +77,7 @@ function stats(){
  ${rows.map(([k,a,b])=>`<div class="s">${vn(k)}</div>${bar(a,'--blue')}${bar(b,'--pay')}`).join('')}`;
 }
 function list(){
+ if(tab==4)return workList();
  if(tab==3)return $('list').innerHTML=stats();
  const f=[o=>!o.done,o=>o.done&&!o.paid,o=>o.paid==day][tab];
  const r=all().filter(([,o])=>f(o)&&(o.name+' '+(o.note||'')).toLowerCase().includes(q.toLowerCase()));
@@ -84,15 +85,16 @@ function list(){
  $('list').innerHTML=`<p class="s">${r.length} đơn${sum}</p>`+(r.map(card).join('')||'<p class="s">Chưa có đơn nào ở mục này.</p>');
 }
 function top_(){
- const date=`<div class="r"><span class="s">Ngày</span><input type="date" id="day" value="${day}"></div>`;
- $('top').innerHTML=(tab<3?`<div class="c">${window.SpeechRecognition||window.webkitSpeechRecognition?'<button class="p wide" id="mic" data-a="mic">🎤 Bấm để nói</button>':''}<div class="r"><input id="say" placeholder="Nói hoặc gõ lệnh"><button data-a="send">Gửi</button></div><div id="heard" class="s"></div></div>`:'')+(tab==0?`<div class="r"><input id="name" placeholder="Tên khách hàng"></div><div class="r"><input id="note" placeholder="Phân biệt khách (vd 3 số cuối SĐT)"><button class="p" data-a="add">Nhận đơn</button></div>`:tab>1?date:'')+(tab<3?'<div class="r"><input id="q" placeholder="Tìm tên hoặc ghi chú"></div>':'');
+ const date=`<div class="r"><span class="s">Ngày</span><label class="d">${vn(day)} 📅<input type="date" id="day" value="${day}"></label></div>`;
+ const guide=a=>`<table class="c">${a.map(x=>'<tr><td>'+x+'</td></tr>').join('')}</table>`,say_=`<div class="r"><input class="g" id="say" placeholder="Nói hoặc gõ lệnh"><button class="p" data-a="send">Gửi</button></div><div id="heard" class="s"></div>`;
+ $('top').innerHTML=(tab<2?guide(['Nhận - Dung - 216','Xong - Dung - 216 - giặt sấy - 5 ký - 50 ngàn','Trả - Dung - 216 - chuyển khoản'])+say_:tab==4?guide(['Làm - Dung - ngày 6 tháng 8 - từ 8 giờ 22 đến 16 giờ 35 - 20 ngàn','Ăn trưa (Ăn tối) - Dung - ngày 6 tháng 8','Ứng tiền - Dung - ngày 6 tháng 8 - 200 ngàn'])+say_:'')+(tab==0?`<div class="r"><input id="name" placeholder="Tên khách hàng"></div><div class="r"><input id="note" placeholder="Phân biệt khách (vd 3 số cuối SĐT)"><button class="p" data-a="add">Nhận đơn</button></div>`:tab>1?date:'')+(tab<3?'<div class="r"><input id="q" placeholder="Tìm tên hoặc ghi chú"></div>':'');
  if($('q'))$('q').value=q;
  if($('say')){$('say').value=say;$('heard').textContent=heard}
- $('nav').innerHTML=TABS.slice(0,staff?3:4).map((t,i)=>`<button class="${i==tab?'on':''}" data-tab="${i}">${t}</button>`).join('');
+ $('nav').innerHTML=TABS.slice(0,staff?3:5).map((t,i)=>`<button class="${i==tab?'on':''}" data-tab="${i}">${t}</button>`).join('');
 }
 function tell(t){heard=t;if($('heard'))$('heard').textContent=t}
 function add(name,note){const id='d'+Date.now()+Math.random().toString(36).slice(2,6);save(id,{name,note,in:iso(),t:Date.now()});return id}
-const norm=t=>String(t||'').normalize('NFC').toLowerCase().replace(/[,;!?]|\.(?!\d)/g,' ').replace(/(\d) (?=\d\b)/g,'$1').replace(/\s+/g,' ').trim();
+const norm=t=>String(t||'').normalize('NFC').toLowerCase().replace(/[,;!?\-–]|\.(?!\d)/g,' ').replace(/(\d) (?=\d\b)/g,'$1').replace(/\s+/g,' ').trim();
 const SVC=[[/chỉ (giặt|sấy)/,'Chỉ giặt/sấy'],[/giặt|sấy/,'Giặt + Sấy + Gấp Gọn'],[/giày|giầy/,'VS Giày'],[/gấu/,'VS Gấu Bông'],[/chăn|mền/,'Chăn Mền'],[/topper/,'Topper'],[/khăn/,'Khăn SPA'],[/nón|mũ/,'Nón BH'],[/(^| )(ủi|là)( |$)/,'Ủi - Túi Kiếng']];
 function parse(text){
  let t=norm(text);const m=t.match(/^(nhận|khách mới|đơn mới)( |$)(.*)/);
@@ -109,9 +111,48 @@ function parse(text){
  const sv=SVC.find(([re])=>re.test(rest));
  return{action:'find',ids:hit.map(h=>h[0]),method,amount,service:sv?sv[1]:'',qty:q?q[1]+' '+q[2].replace(/ký|kí|cân/,'kg'):''};
 }
+const cap=t=>t.replace(/(^| )\p{L}/gu,c=>c.toUpperCase()),pad=n=>String(n).padStart(2,'0');
+let work=null;
+const cash=t=>{const a=[...t.matchAll(/(\d[\d.]*) ?(triệu|nghìn|ngàn|k(?!\p{L})|đ)?/gu)].pop();if(!a)return 0;const n=+a[1].replace(/\./g,'');return n*(a[2]=='triệu'?1e6:n<1000?1000:1)};
+function parseWork(text){
+ let t=norm(text).replace(/rưỡi/g,'30');
+ const k=t.match(/^(làm|ăn trưa|ăn tối|ứng tiền|ứng) (.*)/);if(!k)return null;
+ const name=cap(k[2].split(/(?:^| )(?:ngày|từ|hôm|\d)/)[0].trim());if(!name)return null;
+ const now=new Date();let date=iso(),rest=k[2];
+ const d=rest.match(/ngày (\d{1,2})(?: tháng |\/)(\d{1,2})(?:(?: năm |\/)(\d{4}))?/);
+ if(d){let y=+(d[3]||now.getFullYear());date=y+'-'+pad(d[2])+'-'+pad(d[1]);rest=rest.replace(d[0],' ')}
+ const w={name,date,kind:k[1]=='làm'?'work':k[1][0]=='ă'?'meal':'advance',meal:k[1][0].toUpperCase()+k[1].slice(1)};
+ if(w.kind=='work'){
+  const h='(\\d{1,2})(?: ?(?:giờ|h|:) ?(\\d{1,2})?(?: phút)?)?',m=rest.match(new RegExp('từ '+h+' (?:đến|tới) '+h));
+  if(!m)return null;
+  w.start=+m[1]*60+ +(m[2]||0);w.end=+m[3]*60+ +(m[4]||0);
+  if(!(w.end>w.start&&w.end<=1440))return null;
+  w.rate=cash(rest.slice(m.index+m[0].length))||20000;
+ }
+ if(w.kind=='advance'&&!(w.amount=cash(rest.replace(name.toLowerCase(),''))))return null;
+ return w;
+}
+async function loadWork(){try{work=(await api('work')).rows;if(tab==4)list()}catch(e){tell('Không tải được bảng Nhân viên: '+e.message)}}
+function workList(){
+ if(!work){$('list').innerHTML='<p class="s">Đang tải…</p>';return loadWork()}
+ const m=day.slice(5,7)+'/'+day.slice(0,4),num=v=>+String(v).replace(/[^\d-]/g,'')||0;
+ const rows=work.filter(r=>r[3].slice(3)==m),sum={};
+ rows.forEach(r=>sum[r[1]]=(sum[r[1]]||0)+num(r[9]));
+ $('list').innerHTML=`<div class="r"><span class="s">Tháng của ngày</span><label class="d">${vn(day)} 📅<input type="date" id="day" value="${day}"></label></div>`+
+  Object.entries(sum).map(([n,v])=>`<div class="c"><b>${esc(n)}</b><div class="n">${money(v)}</div></div>`).join('')+
+  rows.reverse().map(r=>`<div class="c"><b>${esc(r[1])}</b> ${r[3]}<div>${r[4]?r[4]+' - '+r[5]+' ('+r[6]+')':r[8]?'Ứng tiền':'Phụ cấp ăn'}</div><div class="n">${r[9]} đ</div></div>`).join('')||'<p class="s">Tháng này chưa có dòng nào.</p>';
+}
+async function runWork(text){
+ const w=parseWork(text);
+ if(!w)return tell('Chưa hiểu: '+text+'. Hãy đọc theo mẫu ở trên.');
+ const old=(work||[]).find(r=>r[1].toLowerCase()==w.name.toLowerCase());if(old)w.name=old[1];
+ say='';$('say').value='';tell('Đang ghi…');
+ try{const r=await api('addWork',{work:w});day=w.date;work=null;heard=r.text;show()}catch(e){say=text;$('say').value=text;tell('Chưa ghi được: '+e.message)}
+}
 function run(){
  const text=say.trim();if(!text)return;
  if(!ready)return tell('Chưa tải xong dữ liệu.');
+ if(tab==4)return runWork(text);
  const r=parse(text);say='';
  if(r.action=='receive'){if(!r.name)heard='Chưa nghe được tên khách.';else{tab=0;q=sel='';add(r.name,r.note);heard='Đã tạo đơn: '+r.name+' '+r.note}return show()}
  let ids=r.ids;if(!ids.length&&O[sel]&&!O[sel].paid)ids=[sel];
@@ -122,21 +163,13 @@ function run(){
  else{tab=o.done?1:0;heard='Đã tìm thấy '+o.name+'. '+(o.done?'Nói "tiền mặt" hoặc "chuyển khoản".':'Đọc dịch vụ, số lượng và số tiền.')}
  show();
 }
-function talk(){
- if(rec)return rec.stop();
- rec=new(window.SpeechRecognition||window.webkitSpeechRecognition)();rec.lang='vi-VN';rec.continuous=false;
- say='';const label=t=>{if($('mic'))$('mic').textContent=t};
- rec.onresult=e=>{say=[...e.results].map(r=>r[0].transcript).join(' ');$('say')&&($('say').value=say)};
- rec.onerror=()=>tell('Không nghe được. Dùng nút micro trên bàn phím.');
- rec.onend=()=>{rec=null;label('🎤 Bấm để nói');run()};
- label('⏹ Đang nghe…');rec.start();
-}
 function show(){top_();list()}
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='say')say=t.value;if(t.id=='q'){q=t.value;list()}if(t.dataset.amt)draft[t.dataset.amt]=t.value;if(t.dataset.d)draft[t.dataset.d]=t.value});
 document.addEventListener('change',e=>{if(e.target.id=='day'&&e.target.value){day=e.target.value;show()}});
 document.addEventListener('click',e=>{
+ if(e.target.id=='day')try{e.target.showPicker()}catch(x){}
  const b=e.target.closest('button');if(!b)return;const {a,id,tab:t,per}=b.dataset;
- if(t){tab=+t;q=sel='';return show()}if(per){period=+per;return list()}
+ if(t){tab=+t;work=null;say=heard='';q=sel='';return show()}if(per){period=+per;return list()}
  if(a=='setup'){cfg={url:$('url').value.trim(),pin:$('pin').value};try{localStorage.setItem('mimi',JSON.stringify(cfg))}catch(e){}return load()}if(a=='mic')return talk();if(a=='send')return run();
  if(a=='add'){const name=$('name').value.trim();if(!name||!ready)return $('name').focus();const note=$('note').value.trim();$('name').value=$('note').value='';return add(name,note)}
  const o={...O[id]};
