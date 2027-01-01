@@ -1,0 +1,19 @@
+{
+  "name": "Giặt sấy MiMi",
+  "short_name": "Giặt MiMi",
+  "description": "Sổ quản lý tiệm giặt sấy MiMi",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fffaeb",
+  "theme_color": "#ffcd00",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
