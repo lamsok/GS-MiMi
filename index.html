@@ -77,6 +77,7 @@ function stats(){
  ${rows.map(([k,a,b])=>`<div class="s">${vn(k)}</div>${bar(a,'--blue')}${bar(b,'--pay')}`).join('')}`;
 }
 function list(){
+ if(!ready)return setup();
  if(tab==4)return workList();
  if(tab==3)return $('list').innerHTML=stats();
  const f=[o=>!o.done,o=>o.done&&!o.paid,o=>o.paid==day][tab];
@@ -151,7 +152,7 @@ async function runWork(text){
 }
 function run(){
  const text=say.trim();if(!text)return;
- if(!ready)return tell('Chưa tải xong dữ liệu.');
+ if(!ready)return tell('Chưa kết nối được Google Sheet. Xem khung kết nối bên dưới.');
  if(tab==4)return runWork(text);
  const r=parse(text);say='';
  if(r.action=='receive'){if(!r.name)heard='Chưa nghe được tên khách.';else{tab=0;q=sel='';add(r.name,r.note);heard='Đã tạo đơn: '+r.name+' '+r.note}return show()}
