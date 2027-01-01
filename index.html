@@ -1,7 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>Giặt sấy MiMi</title>
-<meta name="claude:search" content="Giặt sấy MiMi: sổ quản lý tiệm giặt trên điện thoại: nhận đơn theo tên khách, ghi tiền, đánh dấu tiền mặt hoặc chuyển khoản, xem hàng tồn và doanh thu.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ffcd00">
@@ -28,22 +27,29 @@ nav button{flex:1;border:0;border-radius:0;font-size:13px}nav button.on{backgrou
 <main><h1><img src="icon.png" alt="">Giặt sấy MiMi</h1><div id="msg" class="s">Đang tải dữ liệu…</div><div id="sync" class="s"></div><div id="top"></div><div id="list"></div></main>
 <nav id="nav"></nav><datalist id="svcs"><option value="Giặt + Sấy + Gấp Gọn"><option value="Chỉ giặt/sấy"><option value="VS Giày"><option value="VS Gấu Bông"><option value="Chăn Mền"><option value="Topper"><option value="Khăn SPA"><option value="Nón BH"><option value="TT-VB"><option value="Ủi - Túi Kiếng"></datalist>
 <script>
+const APP='mimi',KEY='mimi';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const iso=(d=new Date)=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const vn=s=>s.split('-').reverse().join('/'),money=n=>(+n||0).toLocaleString('vi-VN')+' đ';
-let O={},col=null,ready=false,tab=0,day=iso(),period=0,q='',draft={},armed='',sel='',say='',heard='',busy=false,mic=null,ai=null;
+let O={},col=null,ready=false,tab=APP=='th'?4:0,shop=APP=='54'?'54':'mimi',seq=0,day=iso(),period=0,q='',draft={},armed='',sel='',say='',heard='',busy=false,mic=null,ai=null;
 const TABS=['Nhận đơn','Hàng tồn','Đã trả','Thống kê','Nhân viên'],PER=['Ngày','Tháng','Năm','Tất cả'];
 let cfg={},rec=null,staff=false;
-try{cfg=JSON.parse(localStorage.getItem('mimi'))||{}}catch(e){}
+try{cfg=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const msg=t=>$('msg').textContent=t;
 async function api(action,data){
- const r=await(await fetch(cfg.url,{method:'POST',body:JSON.stringify({pin:cfg.pin,action,...data})})).json();
+ const r=await(await fetch(cfg.url,{method:'POST',body:JSON.stringify({pin:cfg.pin,action,shop,...data})})).json();
  if(r.error)throw Error(r.error);return r;
 }
 async function load(){
  if(!cfg.url){msg('');return setup()}
- msg(ready?'':'Đang tải dữ liệu…');
- try{const r=await api('list');O=r.orders;staff=r.role=='staff';if(staff&&tab>2)tab=0;ready=true;msg('');show()}catch(e){msg('Không tải được dữ liệu: '+e.message);setup()}
+ const n=++seq,shops=tab==5?['mimi','54']:[shop];
+ msg(ready&&APP!='th'?'':'Đang tải dữ liệu…');
+ try{const rs=await Promise.all(shops.map(s=>api('list',{shop:s})));
+  if(n!=seq)return;
+  staff=rs[0].role=='staff';
+  if(APP=='th'&&staff){ready=false;throw Error('App này chỉ dành cho chủ tiệm')}
+  O=Object.assign({},...rs.map((r,i)=>Object.fromEntries(Object.entries(r.orders).map(([k,v])=>[(shops[i+1]||i?shops[i]:'')+k,v]))));
+  ready=true;msg('');show()}catch(e){if(n!=seq)return;msg('Không tải được dữ liệu: '+e.message);setup()}
 }
 function setup(){$('list').innerHTML=`<div class="c"><div>Kết nối Google Sheet</div><div class="r"><input class="g" id="url" placeholder="Link Apps Script (…/exec)" value="${esc(cfg.url)}"></div><div class="r"><input class="g" id="pin" type="password" placeholder="Mật khẩu"><button class="p" data-a="setup">Kết nối</button></div></div>`}
 let chain=Promise.resolve();
@@ -85,7 +91,7 @@ function stats(){
 function list(){
  if(!ready)return setup();
  if(tab==4)return workList();
- if(tab==3)return $('list').innerHTML=stats();
+ if(tab==3||tab==5)return $('list').innerHTML=stats();
  const f=[o=>!o.done,o=>o.done&&!o.paid,o=>o.paid==day][tab];
  const r=all().filter(([,o])=>f(o)&&(o.name+' '+(o.note||'')).toLowerCase().includes(q.toLowerCase()));
  const sum=tab==1?', tổng '+money(r.reduce((s,[,o])=>s+o.amt,0)):'';
@@ -94,10 +100,11 @@ function list(){
 function top_(){
  const date=`<div class="r"><span class="s">Ngày</span><label class="d">${vn(day)} 📅<input type="date" id="day" value="${day}"></label></div>`;
  const guide=a=>`<table class="c">${a.map(x=>'<tr><td>'+x+'</td></tr>').join('')}</table>`,say_=`<div class="r"><input class="g" id="say" placeholder="Nói hoặc gõ lệnh"><button class="p" data-a="send">Gửi</button></div><div id="heard" class="s"></div>`;
- $('top').innerHTML=(tab<2?guide(['Nhận - Dung - 216','Xong - Dung - 216 - giặt sấy - 5 ký - 50 ngàn','Trả - Dung - 216 - chuyển khoản'])+say_:tab==4?guide(['Làm - Dung - ngày 6 tháng 8 - từ 8 giờ 22 đến 16 giờ 35 - 20 ngàn','Ăn trưa (Ăn tối) - Dung - ngày 6 tháng 8','Ứng tiền - Dung - ngày 6 tháng 8 - 200 ngàn'])+say_:'')+(tab==0?`<div class="r"><input id="name" placeholder="Tên khách hàng"></div><div class="r"><input id="note" placeholder="Phân biệt khách (vd 3 số cuối SĐT)"><button class="p" data-a="add">Nhận đơn</button></div>`:tab==2||tab==3?date:'')+(tab<3?'<div class="r"><input id="q" placeholder="Tìm tên hoặc ghi chú"></div>':'');
+ const pick=APP=='th'&&(tab==3||tab==4)?`<div class="r">${[['mimi','Tiệm MiMi'],['54','Tiệm 54']].map(([k,n])=>`<button class="g ${k==shop?'p':''}" data-sh="${k}">${n}</button>`).join('')}</div>`:'';
+ $('top').innerHTML=pick+(tab<2?guide(['Nhận - Dung - 216','Xong - Dung - 216 - giặt sấy - 5 ký - 50 ngàn','Trả - Dung - 216 - chuyển khoản'])+say_:tab==4?guide(['Làm - Dung - ngày 6 tháng 8 - từ 8 giờ 22 đến 16 giờ 35 - 20 ngàn','Ăn trưa (Ăn tối) - Dung - ngày 6 tháng 8','Ứng tiền - Dung - ngày 6 tháng 8 - 200 ngàn'])+say_:'')+(tab==0?`<div class="r"><input id="name" placeholder="Tên khách hàng"></div><div class="r"><input id="note" placeholder="Phân biệt khách (vd 3 số cuối SĐT)"><button class="p" data-a="add">Nhận đơn</button></div>`:tab==2||tab==3||tab==5?date:'')+(tab<3?'<div class="r"><input id="q" placeholder="Tìm tên hoặc ghi chú"></div>':'');
  if($('q'))$('q').value=q;
  if($('say')){$('say').value=say;$('heard').textContent=heard}
- $('nav').innerHTML=TABS.slice(0,staff?3:5).map((t,i)=>`<button class="${i==tab?'on':''}" data-tab="${i}">${t}</button>`).join('');
+ $('nav').innerHTML=(APP=='th'?[[4,'Nhân viên'],[3,'Thống kê'],[5,'Tổng hợp']]:TABS.slice(0,3).map((t,i)=>[i,t])).map(([i,t])=>`<button class="${i==tab?'on':''}" data-tab="${i}">${t}</button>`).join('');
 }
 function tell(t){heard=t;if($('heard'))$('heard').textContent=t}
 function add(name,note){const id='d'+Date.now()+Math.random().toString(36).slice(2,6);save(id,{name,note,in:iso(),t:Date.now()});return id}
@@ -139,7 +146,7 @@ function parseWork(text){
  if(w.kind=='advance'&&!(w.amount=cash(rest.replace(name.toLowerCase(),''))))return null;
  return w;
 }
-async function loadWork(){try{work=(await api('work')).rows;if(tab==4)list()}catch(e){tell('Không tải được bảng Nhân viên: '+e.message)}}
+async function loadWork(){const s=shop;try{const r=await api('work');if(s!=shop)return;work=r.rows;if(tab==4)list()}catch(e){tell('Không tải được bảng Nhân viên: '+e.message)}}
 function workList(){
  if(!work){$('list').innerHTML='<p class="s">Đang tải…</p>';return loadWork()}
  const m=day.slice(5,7)+'/'+day.slice(0,4),num=v=>+String(v).replace(/[^\d-]/g,'')||0;
@@ -156,8 +163,9 @@ async function runWork(text){
  if(!w)return tell('Chưa hiểu: '+text+'. Hãy đọc theo mẫu ở trên.');
  const old=(work||[]).find(r=>r[1].toLowerCase()==w.name.toLowerCase());if(old)w.name=old[1];
  say='';$('say').value='';tell('Đang ghi…');
+ const s=shop;
  try{w.rid=Date.now()+'-'+Math.random();
-  const r=await api('addWork',{work:w}).catch(e=>{if(e.name!='TypeError')throw e;return new Promise(ok=>setTimeout(ok,2000)).then(()=>api('addWork',{work:w}))});day=w.date;work=null;heard=r.text;show()}catch(e){say=text;$('say').value=text;tell(e.name=='TypeError'?'Chưa nhận được phản hồi từ Google. Xem danh sách trước khi gửi lại.':'Chưa ghi được: '+e.message);work=null;list()}
+  const r=await api('addWork',{work:w,shop:s}).catch(e=>{if(e.name!='TypeError')throw e;return new Promise(ok=>setTimeout(ok,2000)).then(()=>api('addWork',{work:w,shop:s}))});day=w.date;work=null;heard=r.text;show()}catch(e){say=text;$('say').value=text;tell(e.name=='TypeError'?'Chưa nhận được phản hồi từ Google. Xem danh sách trước khi gửi lại.':'Chưa ghi được: '+e.message);work=null;list()}
 }
 function run(){
  const text=say.trim();if(!text)return;
@@ -178,9 +186,10 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id=='say')say=t.valu
 document.addEventListener('change',e=>{if(e.target.id=='day'&&e.target.value){day=e.target.value;show()}});
 document.addEventListener('click',e=>{
  if(e.target.id=='day')try{e.target.showPicker()}catch(x){}
- const b=e.target.closest('button');if(!b)return;const {a,id,tab:t,per}=b.dataset;
- if(t){tab=+t;work=null;say=heard='';q=sel='';return show()}if(per){period=+per;return list()}
- if(a=='setup'){cfg={url:$('url').value.trim(),pin:$('pin').value};try{localStorage.setItem('mimi',JSON.stringify(cfg))}catch(e){}return load()}if(a=='mic')return talk();if(a=='send')return run();
+ const b=e.target.closest('button');if(!b)return;const {a,id,tab:t,per,sh}=b.dataset;
+ if(sh){shop=sh;O={};work=null;say=heard='';show();return load()}
+ if(t){tab=+t;work=null;say=heard='';q=sel='';if(APP=='th'){O={};show();return load()}return show()}if(per){period=+per;return list()}
+ if(a=='setup'){cfg={url:$('url').value.trim(),pin:$('pin').value};try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}return load()}if(a=='mic')return talk();if(a=='send')return run();
  if(a=='add'){const name=$('name').value.trim();if(!name||!ready)return $('name').focus();const note=$('note').value.trim();$('name').value=$('note').value='';return add(name,note)}
  const o={...O[id]};
  if(a=='del'){if(armed!=id){armed=id;return list()}return save(id,null)}

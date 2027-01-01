@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mimi-v1';
+const CACHE_NAME = 'GS-MiMi-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -18,7 +18,7 @@ self.addEventListener('activate', (e) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME) {
+          if (key !== CACHE_NAME && (key.startsWith('GS-MiMi-') || key === 'mimi-v1')) {
             return caches.delete(key);
           }
         })
@@ -31,13 +31,12 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(self.location.origin)) return;
+  // lấy bản mới trên mạng trước, mất mạng mới dùng bản đã lưu
   e.respondWith(
-    caches.match(req).then((cached) => {
-      return cached || fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        return res;
-      });
-    })
+    fetch(req).then((res) => {
+      const copy = res.clone();
+      if (res.ok) caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+      return res;
+    }).catch(() => caches.match(req))
   );
 });

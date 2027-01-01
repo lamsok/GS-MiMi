@@ -1,7 +1,7 @@
 {
   "name": "Giặt sấy MiMi",
   "short_name": "Giặt MiMi",
-  "description": "Sổ quản lý tiệm giặt sấy MiMi",
+  "description": "Giặt sấy MiMi",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
