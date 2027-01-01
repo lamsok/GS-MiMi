@@ -27,7 +27,7 @@ const iso=(d=new Date)=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slic
 const vn=s=>s.split('-').reverse().join('/'),money=n=>(+n||0).toLocaleString('vi-VN')+' đ';
 let O={},col=null,ready=false,tab=0,day=iso(),period=0,q='',draft={},armed='',sel='',say='',heard='',busy=false,mic=null,ai=null;
 const TABS=['Nhận đơn','Hàng tồn','Đã trả','Thống kê'],PER=['Ngày','Tháng','Năm','Tất cả'];
-let cfg={},rec=null;
+let cfg={},rec=null,staff=false;
 try{cfg=JSON.parse(localStorage.getItem('mimi'))||{}}catch(e){}
 const msg=t=>$('msg').textContent=t;
 async function api(action,data){
@@ -35,9 +35,9 @@ async function api(action,data){
  if(r.error)throw Error(r.error);return r;
 }
 async function load(){
- if(!cfg.url)return setup();
+ if(!cfg.url){msg('');return setup()}
  msg(ready?'':'Đang tải dữ liệu…');
- try{O=(await api('list')).orders;ready=true;msg('');list()}catch(e){msg('Không tải được dữ liệu: '+e.message);setup()}
+ try{const r=await api('list');O=r.orders;staff=r.role=='staff';if(staff&&tab==3)tab=0;ready=true;msg('');show()}catch(e){msg('Không tải được dữ liệu: '+e.message);setup()}
 }
 function setup(){$('list').innerHTML=`<div class="c"><div>Kết nối Google Sheet</div><div class="r"><input class="g" id="url" placeholder="Link Apps Script (…/exec)" value="${esc(cfg.url)}"></div><div class="r"><input class="g" id="pin" type="password" placeholder="Mật khẩu"><button class="p" data-a="setup">Kết nối</button></div></div>`}
 let chain=Promise.resolve();
@@ -46,11 +46,13 @@ function save(id,o){
  o?O[id]=o:delete O[id];list();
  chain=chain.then(()=>api(o?'save':'delete',{id,order:o})).then(()=>msg(''),()=>msg('CHƯA LƯU được đơn "'+(o?o.name:id)+'". Kiểm tra mạng rồi tải lại trang và nhập lại.'));
 }
+const when=(d,t)=>vn(d.slice(2)).replace(/-/g,'/')+(t?' - '+new Date(t).toTimeString().slice(0,5):'');
 function card([id,o]){
  let h=`<div class="c ${sel==id?'sel':''}"><div class="n">${esc(o.name)}${o.note?' ('+esc(o.note)+')':''}</div><div><i>Nhận (${when(o.in,o.h?0:o.t)})${!o.done?'':o.done!=o.in?' - Xong ('+when(o.done,o.doneT)+')':o.doneT?' - Xong ('+new Date(o.doneT).toTimeString().slice(0,5)+')':''}</i></div>${o.svc||o.qty?'<div>'+esc([o.svc,o.qty].filter(Boolean).join(', '))+'</div>':''}`;
  if(!o.done)h+=`<div class="r"><input class="g" list="svcs" placeholder="Dịch vụ" data-d="s${id}" value="${esc(draft['s'+id])}"><input class="g" placeholder="Số lượng (kg/cái/đôi)" data-d="q${id}" value="${esc(draft['q'+id])}"></div><div class="r"><input inputmode="numeric" placeholder="Số tiền (đ)" data-amt="${id}" value="${esc(draft[id])}"><button class="p" data-a="done" data-id="${id}">Xử lý xong</button></div>`;
  else if(!o.paid)h+=`<div class="n">${money(o.amt)}</div><div class="r"><button class="p g" data-a="cash" data-id="${id}">Trả tiền mặt</button><button class="p g" data-a="bank" data-id="${id}">Chuyển khoản</button></div>`;
  else h+=`<div class="n">${money(o.amt)}</div><div>${o.pay=='cash'?'Tiền mặt':'Chuyển khoản'} - (${when(o.paid,o.paidT)})</div>`;
+ if(staff)return h+'</div>';
  return h+(o.done?`<button class="l" data-a="undo" data-id="${id}">Hoàn tác bước cuối</button>`:'')+`<button class="l" data-a="del" data-id="${id}">${armed==id?'Bấm lần nữa để xóa':'Xóa đơn'}</button></div>`;
 }
 const all=()=>Object.entries(O).sort((a,b)=>b[1].t-a[1].t);
@@ -86,7 +88,7 @@ function top_(){
  $('top').innerHTML=(tab<3?`<div class="c">${window.SpeechRecognition||window.webkitSpeechRecognition?'<button class="p wide" id="mic" data-a="mic">🎤 Bấm để nói</button>':''}<div class="r"><input id="say" placeholder="Nói hoặc gõ lệnh"><button data-a="send">Gửi</button></div><div id="heard" class="s"></div></div>`:'')+(tab==0?`<div class="r"><input id="name" placeholder="Tên khách hàng"></div><div class="r"><input id="note" placeholder="Phân biệt khách (vd 3 số cuối SĐT)"><button class="p" data-a="add">Nhận đơn</button></div>`:tab>1?date:'')+(tab<3?'<div class="r"><input id="q" placeholder="Tìm tên hoặc ghi chú"></div>':'');
  if($('q'))$('q').value=q;
  if($('say')){$('say').value=say;$('heard').textContent=heard}
- $('nav').innerHTML=TABS.map((t,i)=>`<button class="${i==tab?'on':''}" data-tab="${i}">${t}</button>`).join('');
+ $('nav').innerHTML=TABS.slice(0,staff?3:4).map((t,i)=>`<button class="${i==tab?'on':''}" data-tab="${i}">${t}</button>`).join('');
 }
 function tell(t){heard=t;if($('heard'))$('heard').textContent=t}
 function add(name,note){const id='d'+Date.now()+Math.random().toString(36).slice(2,6);save(id,{name,note,in:iso(),t:Date.now()});return id}
@@ -129,6 +131,7 @@ function talk(){
  rec.onend=()=>{rec=null;label('🎤 Bấm để nói');run()};
  label('⏹ Đang nghe…');rec.start();
 }
+function show(){top_();list()}
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='say')say=t.value;if(t.id=='q'){q=t.value;list()}if(t.dataset.amt)draft[t.dataset.amt]=t.value;if(t.dataset.d)draft[t.dataset.d]=t.value});
 document.addEventListener('change',e=>{if(e.target.id=='day'&&e.target.value){day=e.target.value;show()}});
 document.addEventListener('click',e=>{
