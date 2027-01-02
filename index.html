@@ -35,13 +35,14 @@ let O={},col=null,ready=false,tab=APP=='th'?4:0,shop=APP=='54'?'54':'mimi',seq=0
 const TABS=['Nhận đơn','Hàng tồn','Đã trả','Thống kê','Nhân viên'],PER=['Ngày','Tháng','Năm','Tất cả'];
 let cfg={},rec=null,staff=false;
 try{cfg=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+cfg.url='https://script.google.com/macros/s/AKfycbyyu4Q7cmeI1Q-heN8FMnOMTFXafWTCcALp8PSiVvdBiUK5SQe84ZYJLuEv1wfx8NVmww/exec';
 const msg=t=>$('msg').textContent=t;
 async function api(action,data){
  const r=await(await fetch(cfg.url,{method:'POST',body:JSON.stringify({pin:cfg.pin,action,shop,...data})})).json();
  if(r.error)throw Error(r.error);return r;
 }
 async function load(){
- if(!cfg.url){msg('');return setup()}
+ if(!cfg.pin){msg('');return setup()}
  const n=++seq,shops=tab==5?['mimi','54']:[shop];
  msg(ready&&APP!='th'?'':'Đang tải dữ liệu…');
  try{const rs=await Promise.all(shops.map(s=>api('list',{shop:s})));
@@ -51,7 +52,7 @@ async function load(){
   O=Object.assign({},...rs.map((r,i)=>Object.fromEntries(Object.entries(r.orders).map(([k,v])=>[(shops[i+1]||i?shops[i]:'')+k,v]))));
   ready=true;msg('');show()}catch(e){if(n!=seq)return;msg('Không tải được dữ liệu: '+e.message);setup()}
 }
-function setup(){$('list').innerHTML=`<div class="c"><div>Kết nối Google Sheet</div><div class="r"><input class="g" id="url" placeholder="Link Apps Script (…/exec)" value="${esc(cfg.url)}"></div><div class="r"><input class="g" id="pin" type="password" placeholder="Mật khẩu"><button class="p" data-a="setup">Kết nối</button></div></div>`}
+function setup(){$('list').innerHTML=`<div class="c"><div>Nhập mật khẩu</div><div class="r"><input class="g" id="pin" type="password" placeholder="Mật khẩu"><button class="p" data-a="setup">Kết nối</button></div></div>`}
 let chain=Promise.resolve();
 function save(id,o){
  if(!ready)return;
@@ -189,7 +190,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const {a,id,tab:t,per,sh}=b.dataset;
  if(sh){shop=sh;O={};work=null;say=heard='';show();return load()}
  if(t){tab=+t;work=null;say=heard='';q=sel='';if(APP=='th'){O={};show();return load()}return show()}if(per){period=+per;return list()}
- if(a=='setup'){cfg={url:$('url').value.trim(),pin:$('pin').value};try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}return load()}if(a=='mic')return talk();if(a=='send')return run();
+ if(a=='setup'){cfg={url:cfg.url,pin:$('pin').value};try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}return load()}if(a=='mic')return talk();if(a=='send')return run();
  if(a=='add'){const name=$('name').value.trim();if(!name||!ready)return $('name').focus();const note=$('note').value.trim();$('name').value=$('note').value='';return add(name,note)}
  const o={...O[id]};
  if(a=='del'){if(armed!=id){armed=id;return list()}return save(id,null)}
